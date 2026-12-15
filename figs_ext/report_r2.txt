@@ -1,0 +1,34 @@
+FUEL-STYLE FRONTIER BASELINE (our reimplementation; sim_ext/fuel_style.py), clean air, sigma = 2.5 cm
+Path length = distance flown in the 600 s budget (0.5 m/s, so at most 300 m).
+
+(A) adaptive minus fixed, FUEL-style (Holm over the 4 vessel-set x kind contrasts, per endpoint)
+  orig tank   n=12: C(600) fixed 0.586 [0.460, 0.716] adaptive 0.916 [0.893, 0.935] diff +0.330 [+0.205, +0.450] Holm p<0.001; contacts 0.00 -> 8.17 diff +8.17 [+5.08, +11.75] Holm p<0.001; path 153 -> 290 m diff +137.0 [+85.9, +183.6] Holm p=0.0015; reach0.8 4->12/12; corr(share,dC)=-0.99
+  orig boiler n=12: C(600) fixed 0.964 [0.945, 0.976] adaptive 0.986 [0.976, 0.992] diff +0.022 [+0.013, +0.033] Holm p<0.001; contacts 0.08 -> 6.67 diff +6.58 [+3.92, +9.42] Holm p<0.001; path 133 -> 147 m diff +13.5 [-3.5, +36.1] Holm p=0.46; reach0.8 12->12/12; corr(share,dC)=-0.43
+  held tank   n=24: C(600) fixed 0.568 [0.483, 0.661] adaptive 0.926 [0.911, 0.939] diff +0.358 [+0.267, +0.439] Holm p<0.001; contacts 0.00 -> 7.67 diff +7.67 [+5.96, +9.46] Holm p<0.001; path 117 -> 266 m diff +149.0 [+118.7, +177.9] Holm p<0.001; reach0.8 7->24/24; corr(share,dC)=-0.98
+  held boiler n=24: C(600) fixed 0.933 [0.907, 0.955] adaptive 0.988 [0.984, 0.990] diff +0.055 [+0.033, +0.080] Holm p<0.001; contacts 0.04 -> 5.67 diff +5.62 [+4.04, +7.38] Holm p<0.001; path 137 -> 139 m diff +2.3 [-13.4, +19.0] Holm p=0.79; reach0.8 23->24/24; corr(share,dC)=-0.38
+
+(B) FUEL-style minus Grid at the same margin (same-machine Grid; Holm over 8 contrasts per endpoint)
+  orig tank   fixed    n=12: C(600) Grid 0.586 FUEL 0.586 diff -0.000 [-0.011, +0.013] Holm p=1 (FUEL higher in 5/12); contacts 0.00 vs 0.00 diff +0.00 [+0.00, +0.00] Holm p=1; path 188 vs 153 m Holm p=0.0024
+  orig tank   adaptive n=12: C(600) Grid 0.861 FUEL 0.916 diff +0.056 [+0.037, +0.072] Holm p=0.0098 (FUEL higher in 10/12); contacts 6.83 vs 8.17 diff +1.33 [-3.42, +5.75] Holm p=1; path 300 vs 290 m Holm p=0.042
+  orig boiler fixed    n=12: C(600) Grid 0.966 FUEL 0.964 diff -0.002 [-0.006, +0.001] Holm p=0.83 (FUEL higher in 4/12); contacts 0.25 vs 0.08 diff -0.17 [-0.58, +0.17] Holm p=1; path 181 vs 133 m Holm p=0.0024
+  orig boiler adaptive n=12: C(600) Grid 0.981 FUEL 0.986 diff +0.005 [-0.001, +0.009] Holm p=0.51 (FUEL higher in 10/12); contacts 7.75 vs 6.67 diff -1.08 [-4.67, +2.83] Holm p=1; path 192 vs 147 m Holm p=0.0029
+  held tank   fixed    n=24: C(600) Grid 0.576 FUEL 0.568 diff -0.008 [-0.012, -0.004] Holm p=0.0076 (FUEL higher in 5/24); contacts 0.00 vs 0.00 diff +0.00 [+0.00, +0.00] Holm p=1; path 151 vs 117 m Holm p<0.001
+  held tank   adaptive n=24: C(600) Grid 0.906 FUEL 0.926 diff +0.020 [+0.010, +0.033] Holm p<0.001 (FUEL higher in 21/24); contacts 12.12 vs 7.67 diff -4.46 [-7.54, -1.54] Holm p=0.075; path 300 vs 266 m Holm p<0.001
+  held boiler fixed    n=24: C(600) Grid 0.869 FUEL 0.933 diff +0.064 [-0.010, +0.174] Holm p=1 (FUEL higher in 7/24); contacts 0.42 vs 0.04 diff -0.38 [-0.71, -0.08] Holm p=0.38; path 169 vs 137 m Holm p=0.008
+  held boiler adaptive n=24: C(600) Grid 0.982 FUEL 0.988 diff +0.005 [+0.003, +0.007] Holm p=0.0034 (FUEL higher in 23/24); contacts 7.75 vs 5.67 diff -2.08 [-3.46, -0.67] Holm p=0.075; path 177 vs 139 m Holm p<0.001
+
+(C) TRACKING NOISE sigma = 5 cm (held-out vessels; adaptive minus fixed; Holm over 4 contrasts per endpoint)
+  grid tank   n=24: C(600) fixed 0.582 adaptive 0.907 diff +0.325 [+0.239, +0.406] Holm p<0.001; contacts fixed 0.54 adaptive 53.08 (diff +52.54 [+42.50, +63.75] Holm p<0.001); adaptive contacts at sigma 2.5 cm 12.12 -> 5 cm 53.08, diff +40.96 [+32.75, +50.17]
+  grid boiler n=24: C(600) fixed 0.835 adaptive 0.982 diff +0.147 [+0.045, +0.270] Holm p<0.001; contacts fixed 1.92 adaptive 41.12 (diff +39.21 [+31.75, +47.71] Holm p<0.001); adaptive contacts at sigma 2.5 cm 7.75 -> 5 cm 41.12, diff +33.38 [+26.88, +40.50]
+  fuel tank   n=24: C(600) fixed 0.566 adaptive 0.924 diff +0.358 [+0.265, +0.442] Holm p<0.001; contacts fixed 0.12 adaptive 41.92 (diff +41.79 [+36.67, +47.42] Holm p<0.001); adaptive contacts at sigma 2.5 cm 7.67 -> 5 cm 41.92, diff +34.25 [+29.71, +39.17]
+  fuel boiler n=24: C(600) fixed 0.935 adaptive 0.988 diff +0.053 [+0.033, +0.076] Holm p<0.001; contacts fixed 0.54 adaptive 30.83 (diff +30.29 [+23.71, +37.29] Holm p<0.001); adaptive contacts at sigma 2.5 cm 5.67 -> 5 cm 30.83, diff +25.17 [+19.75, +30.92]
+
+(D) SCORE-INSPIRED vs adaptive policy: Holm over the 8 contrasts (2 variants x 2 kinds x {C(600), contacts})
+  perc  tank   c600     mean diff +0.004 raw p=0.392 Holm p=0.784
+  perc  tank   contacts mean diff +27.958 raw p=5e-06 Holm p=4e-05
+  perc  boiler c600     mean diff -0.002 raw p=0.0615 Holm p=0.308
+  perc  boiler contacts mean diff +18.375 raw p=5e-06 Holm p=4e-05
+  track tank   c600     mean diff -0.050 raw p=0.146 Holm p=0.437
+  track tank   contacts mean diff -6.500 raw p=0.00039 Holm p=0.00234
+  track boiler c600     mean diff -0.076 raw p=0.0798 Holm p=0.319
+  track boiler contacts mean diff +0.208 raw p=0.894 Holm p=0.894

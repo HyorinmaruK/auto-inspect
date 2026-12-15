@@ -1,0 +1,275 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{stfloats}
+
+\newcommand{\pgrid}{\textsc{Grid}}
+\newcommand{\ptree}{\textsc{Tree}}
+\newcommand{\phyb}{\textsc{Hybrid}}
+
+\newif\ifanonymous
+\ifdefined\ANONYMOUS\anonymoustrue\fi
+\newif\ifpartial  % kept so the table/figure files that test it still compile
+
+\begin{document}
+
+\title{AutoInspect: Clearance Policy versus\\Planner Structure in Simulated Drone\\Inspection of Confined Vessels}
+
+\ifanonymous
+\author{\IEEEauthorblockN{Anonymous Submission}}
+\else
+\author{\IEEEauthorblockN{Islam Kenges}
+\IEEEauthorblockA{College of Engineering, Boston University\\
+Boston, MA 02215, USA\\
+kenges@bu.edu}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Coil rings, baffles and tube banks leave passages only a few cage
+widths wide inside tanks, boilers and ballast tanks. For a
+collision-tolerant inspection drone, the planner's obstacle-inflation margin is
+a choice, not a constraint. In simulation, we ask how much coverage that choice decides
+compared with the planner's search structure.
+Crossing three planner structures with a fixed 0.25\,m margin and an adaptive
+margin that relaxes to 0.13\,m only where passages are tight, we find that the
+margin dominates. Its effect follows a single geometric quantity, the share of
+the reachable space that the fixed margin leaves connected to the
+entrance. Where that share is low, relaxing the margin recovers about a quarter
+of the surface; where high, it buys contacts and little else. The effect
+holds for a ported next-best-view planner, a reimplemented frontier-tour
+planner, real ballast-tank sections, camera-grade scoring and 48 held-out
+vessels. A clearance penalty, not merely a smaller radius, cuts contacts
+to about a third of a uniform small margin's. Contacts grow quickly with localization
+error, so the minimum margin should be set from the
+expected map misregistration, not from the cage size alone. Hardware and state estimation are not evaluated.
+\end{abstract}
+
+\begin{IEEEkeywords}
+confined-space inspection, collision-tolerant UAV, motion planning, clearance margin, simulation
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+Storage tanks, pressure vessels, boilers and ship tanks must be inspected from
+the inside for corrosion, cracked welds and deformation. Today a technician
+enters under a confined-space permit, and for ship tanks dry-docking and
+scaffolding keep vessels out of operation for weeks~\cite{dharmadhikari2023bwt}.
+Confined spaces of all kinds were involved in 1,030 U.S. worker deaths in
+2011--2018~\cite{bls}. A drone that flies the inspection keeps the technician
+outside, but vessel interiors are hard for autonomy stacks built for open
+flight: GPS is unavailable, magnetic and radio disturbances have been
+reported~\cite{tripicchio2018}, the interior is dark, polished steel returns
+LiDAR irregularly, and boilers add dust and steam. Above all, the internals
+leave passages only a few cage widths wide.
+
+Collision-tolerant airframes~\cite{briod2014,rmf2021,rmfowl} change what a
+planner's safety margin means. A vehicle that must never touch anything
+inflates obstacles generously, and inside a tube bank or coil annulus that
+margin can be as wide as the passage itself, closing routes the vehicle could
+physically fly. A vehicle that can take a bump may instead keep the margin
+generous where space allows and relax it where it does not, paying in contacts.
+This paper asks how much of the coverage lost inside fixture-dense vessels is
+decided by this \emph{clearance policy}, and how much by the \emph{structure} of
+the search that selects and reaches viewpoints.
+
+We answer in simulation, for the planning layer of a proposed caged micro-drone
+we call AutoInspect. A controlled $3\times2$ ablation crosses three planner
+structures with two inflation policies on 36 procedurally generated tanks and
+boilers (216 missions). The structures are a global Dijkstra grid search
+(\pgrid), a receding-horizon RRT$^\ast$-style tree (\ptree), and a hybrid that
+selects goals with the tree and reaches them by grid search (\phyb). Because an
+ablation of one's own variants can build in its conclusions, we test them in four
+ways. We port a published planner, NBVP~\cite{nbvp}, into the same harness and
+reimplement the frontier-tour structure of FUEL~\cite{fuel}. We
+fly three ballast-tank sections reconstructed from public flight data of a real
+collision-tolerant robot~\cite{dharmadhikari2024}. We add a localization-drift
+model. And we score coverage for a camera with a realistic field of view. Finally, we replicate the main effect on 48 held-out vessels and test
+whether the adaptive policy's clearance penalty matters, or only its smaller
+radius.
+
+The contributions are:
+\begin{enumerate}
+\item A formulation of confined-vessel inspection as budgeted coverage of
+inspection-grade surface views, with contacts as a cost rather than a
+constraint and time-to-coverage treated as right-censored (Sec.~\ref{sec:problem}).
+\item Evidence, across 2,460 simulated missions in fourteen studies, that the
+clearance policy rather than the search structure decides coverage, and that
+its value is predicted by the \emph{connected share} of the conservative margin
+(Sec.~\ref{sec:results}). Against a ported NBVP planner the margin effect
+holds, but structure matters; a FUEL-style frontier tour adds 0.02--0.06 of tank
+coverage over our best planner, against 0.33--0.36 for the margin.
+\item Quantified costs of the adaptive margin: contacts versus minimum radius
+and tracking noise, their rapid growth under localization drift, and the finding that
+the clearance penalty, not the smaller radius alone, keeps them low.
+\item An open generator, simulator, NBVP port, reconstruction tools and all
+per-mission records, from which every number in this paper is regenerated.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\emph{Confined-space aerial inspection.} A semi-automatic multirotor localized
+by laser range finder inspected an industrial combustion chamber despite
+darkness, magnetic disturbance and iron dust~\cite{tripicchio2018}. The
+collision-tolerant RMF-Owl (1.45\,kg, 10\,min)~\cite{rmfowl}, later explored and visually inspected the ballast
+tanks of FPSO vessels and an oil tanker through manholes of
+$0.8\times0.6$\,m~\cite{dharmadhikari2023bwt,dharmadhikari2024}. That is the
+closest published analog to our setting, and its public dataset supplies our
+real geometry. Commercial systems (Elios~3, Hovermap, Exyn)~\cite{elios3,hovermap,exyn}
+provide LiDAR SLAM and operator-assist autonomy. We found no published report
+of coverage-complete autonomous inspection among closely spaced fixtures such as
+boiler tube banks.
+
+\emph{Collision tolerance as a planning resource.} Recent work treats contact as something to plan
+with. Tactile primitives let a deformable quadrotor traverse and ricochet along
+walls~\cite{patnaik2023xplorer}, tactile feedback restores the path after
+high-speed impacts~\cite{bredenbeck2024tactile}, and reflection classes plan
+planar trajectories that deliberately bounce off walls~\cite{koley2026bounce}.
+These works design the vehicle or the contact maneuver. We instead quantify how
+a planner's \emph{margin} trades coverage against contacts in an inspection
+task.
+
+\emph{Clearance margins and inflation.} Inflating obstacles by a lethal radius
+with a decaying cost beyond it is standard in mobile-robot
+costmaps~\cite{marder2010office}, and Euclidean signed distance fields supply
+the clearance that MAV planners penalize~\cite{oleynikova2017voxblox}. Our
+adaptive policy, \eqref{eq:penalty}--\eqref{eq:edge}, belongs to this family,
+and we do not claim it as a new mechanism. The tension it addresses is also known. KEPT~\cite{kept2026}
+observes that a calibrated conformal keepout plus the planner's own clearance
+buffer close narrow passages, and conditions the keepout per viewing direction
+while removing the stock clearance term. SCORE~\cite{kim2026score} replaces
+convex keepouts with a non-convex level set of a signed distance field, so that
+at matched \emph{statistical} coverage of true obstacles it retains more free
+space. For narrow waterways, predicted tracking error has been mapped to
+occupancy deformation instead of uniform inflation~\cite{liu2026teod}. All
+three make the margin tighter or better calibrated for a vehicle that must not
+collide, and they evaluate keep-out tightness, route existence and closed-loop
+safety. What is new here is narrower: (i) the vehicle may touch, so contacts
+are a measured cost and the margin is a policy choice rather than a safety
+constraint; (ii) the outcome is \emph{inspection} coverage of a vessel under a
+time budget; (iii) the connected share \eqref{eq:share}, computable from a map
+before flight, is shown to predict the coverage a conservative margin loses
+across planner structures, generated and reconstructed vessels; and (iv) a
+SCORE-inspired hard keep-out and a FUEL-style frontier planner are run in the
+same harness. We claim neither the narrow-passage observation nor the penalty
+mechanism.
+
+\emph{Exploration and inspection planning.} Frontier
+methods~\cite{yamauchi1998} and the receding-horizon next-best-view planner
+(NBVP)~\cite{nbvp} underlie FUEL~\cite{fuel}, GBPlanner~\cite{dang2020} and
+OmniPlanner~\cite{omniplanner}. The ballast-tank planner
+of~\cite{dharmadhikari2023bwt} adds a general-visual-inspection stage that
+re-observes mapped surfaces within a viewing distance. FUEL clusters frontiers, places a viewpoint per cluster and orders them by a
+global tour; we reimplement this structure as a baseline (Sec.~\ref{sec:system}).
+Our own planners combine an RRT$^\ast$-style tree~\cite{karaman2011} with
+Dijkstra search~\cite{dijkstra1959}; the contribution is the controlled
+comparison, not the search algorithm.
+
+\section{Problem Formulation}
+\label{sec:problem}
+Let $W\subset\mathbb{R}^3$ be the vessel interior on voxels of edge
+$\Delta=0.1$\,m, with occupancy unknown to the vehicle. The vehicle is a ball of
+radius $r=0.10$\,m (the cage) entering at $\mathbf{p}_0$. The clearance
+$c(\mathbf{p})$ is the distance to the nearest occupied voxel, and a contact
+occurs when $c(\mathbf{p})<r$. A planner with margin $\rho\ge r$ treats a free
+voxel as traversable only if $c\ge\rho$. Let $\mathcal{R}_\rho$ be the free
+voxels with $c\ge\rho$ connected to $\mathbf{p}_0$. Then $\mathcal{R}_r$ is the
+space the cage can physically reach, and a planner with margin $\rho$ is
+confined to $\mathcal{R}_\rho\subseteq\mathcal{R}_r$. We call
+\begin{equation}
+s(\rho)=|\mathcal{R}_\rho|/|\mathcal{R}_r|
+\label{eq:share}
+\end{equation}
+the \emph{connected share} of margin $\rho$.
+
+Let $\mathcal{S}$ be the surface voxels (occupied, with a free face neighbor).
+A surface voxel is \emph{inspected} once observed from range $d\le\delta$ at
+incidence $\le\theta$, with $\delta=1.0$\,m and $\theta=60^\circ$, a
+viewing-distance constraint of the kind used for ballast-tank
+inspection~\cite{dharmadhikari2023bwt}. Coverage at flight time $t$ is
+$C(t)=|\mathcal{I}(t)|/|\mathcal{S}|$, where $\mathcal{I}(t)$ is the inspected
+set. The denominator is the whole vessel, not what a planner can reach. (Every
+surface voxel lies within 0.7\,m of $\mathcal{R}_r$ in all 36 vessels, so
+$\delta$ excludes none.) We report the \emph{budgeted} objective $C(T)$ at
+$T=600$\,s and the \emph{quota} objective $t_q=\min\{t: C(t)\ge q\}$ with
+$q=0.8$. A mission that never reaches $q$ is right-censored at $T$. Contacts are
+counted as a cost, not forbidden, as a collision-tolerant airframe permits.
+
+\section{System and Planners}
+\label{sec:system}
+AutoInspect targets a caged quadrotor under 250\,g with a dome LiDAR, IMU,
+illuminated camera and onboard computer, and a FAST-LIO2-style
+estimator~\cite{fastlio2}. Neither the platform nor the estimator is evaluated
+here.
+This paper evaluates the mapper, as simulated, and the planner.
+
+\emph{Mapping.} The planner uses a log-odds voxel map at $\Delta$ in the style of
+OctoMap~\cite{octomap}. Returns closer than 0.4\,m are discarded, and a voxel
+is declared occupied only after two consistent hits (details in
+Appendix~\ref{app:details}). A Euclidean distance transform of the occupied set
+gives the believed clearance $\hat c$.
+
+\emph{Utility.} A voxel is informative if it is a frontier or a mapped surface
+voxel not yet inspected. The gain $g(\mathbf{p})$ counts informative voxels in
+the $(2\delta)^3$ cube around $\mathbf{p}$, and the utility of reaching
+$\mathbf{p}$ at path cost $\ell$ is
+\begin{equation}
+U(\mathbf{p}) = g(\mathbf{p})\,e^{-\lambda\ell},\qquad \lambda=0.25\ \mathrm{m}^{-1}.
+\label{eq:utility}
+\end{equation}
+
+\emph{Clearance policies.} A known-free voxel $\mathbf{x}$ is traversable when
+$\hat c(\mathbf{x})\ge\rho_{\min}$. The \emph{fixed} policy uses
+$\rho_{\min}=\rho_c=0.25$\,m. The \emph{adaptive} policy admits
+$\rho_{\min}=\rho_m=0.13$\,m but penalizes clearance below $\rho_c$:
+\begin{equation}
+\pi(\mathbf{x}) = \mathrm{clip}\!\left(\frac{\rho_c-\hat c(\mathbf{x})}{\rho_c-\rho_m},\,0,\,1\right),
+\label{eq:penalty}
+\end{equation}
+with $\pi\equiv0$ for the fixed policy. Traversable voxels form a 26-connected
+graph with edge weights
+\begin{equation}
+w(\mathbf{u},\mathbf{v}) = \|\mathbf{u}-\mathbf{v}\|\left(1+\beta\,\tfrac{\pi(\mathbf{u})+\pi(\mathbf{v})}{2}\right),\qquad \beta=3,
+\label{eq:edge}
+\end{equation}
+so a path pays up to a factor $1+\beta$ per metre at minimum clearance and
+enters tight regions only when the detour costs more.
+
+\emph{Structures.} All three maximize \eqref{eq:utility}. \pgrid{} runs Dijkstra
+from the vehicle over the graph, scores every reachable voxel and flies the
+shortest path to the best one (frontier-style global
+selection~\cite{yamauchi1998}). \ptree{} grows a 300-sample RRT$^\ast$-style
+tree in a $6\times6\times6$\,m box costed by \eqref{eq:edge}, and flies the
+branch to its best node, as in NBVP~\cite{nbvp}. If no node has enough gain, it
+falls back to a 1200-sample tree over the whole vessel. \phyb{} selects the
+goal with the local tree and reaches it by Dijkstra, falling back to \pgrid{}
+selection. All share the map, utility, line-of-sight shortcutting, re-planning
+every 0.5\,m and a termination rule (three empty decisions in a row, or the
+budget). Only the two factors differ.
+
+\emph{A published planner.} We port NBVP~\cite{nbvp} from its reference
+implementation with its default parameters: a plain RRT regrown each call, a
+gain discounted by $e^{-0.5d}$ along the branch within a 1.5\,m radius, and
+execution of only the first edge. The clearance policy replaces its bounding-box
+check, its gain counts unknown voxels in line of sight (approximating the dome
+LiDAR), and our termination rule is used. The variant NBVP-I adds the
+inspection gain.
+
+\emph{A FUEL-style frontier baseline (our reimplementation).} Following the
+structure of FUEL~\cite{fuel}, informative voxels (the same frontier and
+uninspected-surface targets as above) are clustered by connectivity and split
+along their principal axis when longer than 1.5\,m. Each cluster gets the best
+of 24 sampled viewpoints 0.4--1.0\,m from its centroid, scored by the cluster
+voxels it sees within $\delta$. An open tour from the vehicle through all
+viewpoints is solved by nearest neighbour and 2-opt, with clearance-weighted
+Dijkstra costs from the vehicle and Euclidean costs between viewpoints, and the
+vehicle flies to the tour's first viewpoint under the same clearance policy.
+FUEL's incremental frontier structure, LKH tour solver, local viewpoint
+refinement, yaw planning and B-spline trajectories are not reproduced, and
+GBPlanner and OmniPlanner are not run.

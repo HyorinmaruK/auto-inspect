@@ -1,0 +1,92 @@
+\subsection{Held-out vessels, the penalty, noise and a keep-out baseline}
+\label{sec:new}
+These experiments, added in this revision, use new scripts
+(\texttt{sim\_ext/}) and leave the released code untouched. A re-fly of
+\xVerN{} released missions on another Python version reproduced \xVerExact{}
+up to rounding; in the other \xVerDiv{}, $C(600)$ moved by at most
+$\xVerMaxDC$ (Appendix~\ref{app:revision}).
+
+\emph{Held-out vessels.} The environment was tuned in pilot runs on vessels
+that remain in the study set. We therefore generated \xHoTankN{} new tanks and
+\xHoBoilerN{} new boilers from unused seeds and flew all three structures under
+both margins, with the same bootstrap and one Holm family of six
+adaptive-minus-fixed $C(600)$ contrasts (Table~\ref{tab:heldout}). In tanks the
+adaptive margin raises $C(600)$ by $\xHsGridTankD$ $[\xHsGridTankDlo,\xHsGridTankDhi]$
+for \pgrid{}, $\xHsTreeTankD$ $[\xHsTreeTankDlo,\xHsTreeTankDhi]$ for \ptree{}
+and $\xHsHybridTankD$ $[\xHsHybridTankDlo,\xHsHybridTankDhi]$ for \phyb{}, and
+the fixed margin's connected share predicts the gain (correlations
+$\xHsGridTankCorr$, $\xHsTreeTankCorr$ and $\xHsHybridTankCorr$). For \pgrid{},
+tanks reaching 0.8 rise from \xHoTankHitf{} to \xHoTankHita{} of \xHoTankN{},
+and adaptive-margin contacts reach \xHoTankKa{} per mission, about twice the
+original sample's 6.4. In boilers the gains are $\xHsGridBoilerD$
+$[\xHsGridBoilerDlo,\xHsGridBoilerDhi]$ for \pgrid{} and $\xHsTreeBoilerD$
+$[\xHsTreeBoilerDlo,\xHsTreeBoilerDhi]$ for \ptree{} and \phyb{}, whose
+fixed-margin coverage is already \xHsTreeBoilerCf{}. \xHoBoilerEarly{}
+fixed-margin \pgrid{} boiler missions ended within 60\,s at about 0.1 coverage.
+Every contrast has Holm-adjusted $p=\xHsTreeTankP$. The held-out data confirm
+the tank effect for all three structures and show that the original boilers
+understated the fixed margin's risk.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Held-out replication, all three structures} (clean air, new seeds, $\sigma=2.5$\,cm).
+$C_F$, $C_A$: mean
+$C(600)$, fixed and adaptive. $\Delta C$: paired difference with 95\% bootstrap
+interval. Cont.\ A: adaptive-margin contacts per mission.}
+\label{tab:heldout}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\input{figs_ext/table_heldout_all.tex}
+\end{table}
+
+\emph{Is the penalty needed?} A natural objection is that the adaptive policy
+is just a smaller margin. We flew \pgrid{} with a \emph{uniform} margin, where
+voxels are traversable if $\hat c\ge\rho$ and no penalty applies ($\beta=0$ in
+\eqref{eq:edge}), at $\rho\in\{13,16,19,22\}$\,cm on the 24 clean-air vessels,
+and compared it with the adaptive policy at the same minimum radius
+(Table~\ref{tab:uniform}, Appendix~\ref{app:revision}). Coverage is the same: a uniform 13\,cm margin
+covers \xUniTankAC{} of the tanks, a difference of $\xUniTankADC$
+$[\xUniTankADClo,\xUniTankADChi]$. The penalty, however, cuts contacts by 61--66\%. The uniform margin makes \xUniTankAK{} contacts per tank mission
+against \xAdTankAK{}, a difference of $\xUniTankADK$
+$[\xUniTankADKlo,\xUniTankADKhi]$ (Holm $p=\xUniTankAPK$). In boilers it makes
+\xUniBoilerAK{} against \xAdBoilerAK{}, a difference of $\xUniBoilerADK$
+$[\xUniBoilerADKlo,\xUniBoilerADKhi]$ (Holm $p=\xUniBoilerAPK$). The penalty
+keeps the path at the preferred clearance wherever the passage allows, so the
+vehicle flies near walls only where it must. Raising the weight from $\beta=3$ to $\beta=10$ changes coverage by at most 0.002 and contacts by no clear amount (tank contacts
+$\xBetaTankDK$ $[\xBetaTankDKlo,\xBetaTankDKhi]$), so the result is not sensitive
+to the exact weight. The penalty matters even more under drift. At 5\,cm
+per 100\,m, the uniform 13\,cm margin makes \xDpTankKu{} contacts per tank
+mission against \xDpTankKa{} for the adaptive policy (difference $\xDpTankDK$
+$[\xDpTankDKlo,\xDpTankDKhi]$, sign-flip $p=\xDpTankPK$), and \xDpBoilerKu{}
+against \xDpBoilerKa{} in boilers ($\xDpBoilerDK$ $[\xDpBoilerDKlo,\xDpBoilerDKhi]$),
+with coverage unchanged (tank difference $\xDpTankDC$ $[\xDpTankDClo,\xDpTankDChi]$).
+
+\emph{Doubled tracking noise.} With $\sigma=5$\,cm on the 48 held-out
+vessels, the coverage gain is unchanged (tanks: \pgrid{} $\xNzGTankD$
+$[\xNzGTankDlo,\xNzGTankDhi]$, FUEL-style $\xNzFTankD$
+$[\xNzFTankDlo,\xNzFTankDhi]$; all four adaptive-minus-fixed contrasts Holm-adjusted $p\xNzGTankP$), but adaptive-margin
+contacts rise from \xNzGTankKb{} to \xNzGTankKa{} per tank mission for \pgrid{}
+and from \xNzFTankKb{} to \xNzFTankKa{} for FUEL-style, while the fixed margin
+makes at most \xNzGBoilerKf{} per mission. A 3\,cm spare clearance does not survive 5\,cm of
+tracking error, which is why the minimum radius should be set from the expected
+error.
+
+\emph{A SCORE-inspired hard keep-out.} SCORE~\cite{kim2026score} excludes the
+level set $\{\phi\le r_{\mathrm{safe}}+\delta\}$ of a signed distance field,
+with $\delta$ a split-conformal quantile of the clearance error. We reproduced
+neither its fusion, visibility conditioning nor MPC, and its description has no
+separate narrow-passage relaxation, so we test a \emph{SCORE-inspired} baseline,
+not SCORE: \pgrid{} with a hard uniform keep-out and no penalty, on the 48
+held-out vessels. Conformal calibration on 24 disjoint vessels gives
+$\delta=\xScDeltaPooled$\,cm, so $\rho=\xScRho$\,cm. This matches the adaptive
+policy's coverage (tanks $\xScTankDA$ $[\xScTankDAlo,\xScTankDAhi]$) but makes
+$\xScTankK$ contacts per tank mission and $\xScBoilerK$ per boiler mission,
+against \xHoTankKa{} and \xHoBoilerKa{} (Holm-adjusted $p\xScHPercTankK$ and
+$p\xScHPercBoilerK$ over eight contrasts). Adding the 95\% tracking-error
+quantile gives $\rho=\xStRho$\,cm. The connected share then falls to
+\xStTankShare\% and \xStBoilerShare\% and mean coverage by $\xStTankDA$
+$[\xStTankDAlo,\xStTankDAhi]$ in tanks, though no coverage difference survives
+Holm correction ($p\xScHTrackTankC$ and $p\xScHTrackBoilerC$); tank contacts
+fall by $\xStTankDK$ $[\xStTankDKlo,\xStTankDKhi]$ ($p\xScHTrackTankK$). A
+hard keep-out thus moves along the same coverage--contact trade-off as the
+uniform margins.

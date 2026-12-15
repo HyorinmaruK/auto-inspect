@@ -1,0 +1,17 @@
+\input{figs_ext/macros_ext.tex}
+\input{figs_ext/macros_r2.tex}
+\providecommand{\NEWSTUDYROWS}{}
+\renewcommand{\NEWSTUDYROWS}{\midrule
+Re-fly check & 36 released ablation missions on another platform & 36\\
+Held-out & \pgrid{} $\times$ 2 margins, 48 new vessels & 96\\
+Uniform margin & \pgrid{}, $\beta=0$, $\rho\in\{13,\dots,22\}$\,cm, 24 vessels, plus same-platform references & 192\\
+Penalty weight & \pgrid{} adaptive, $\beta=10$, 24 vessels & 24\\
+Penalty under drift & \pgrid{}, $\beta\in\{0,3\}$, 5\,cm/100\,m drift, 24 vessels & 48\\
+Held-out, Tree/Hybrid & \ptree{}, \phyb{} $\times$ 2 margins, same 48 vessels & 192\\
+SCORE-inspired & \pgrid{}, hard keep-out $\rho\in\{10.0,17.0\}$\,cm, same 48 vessels & 96\\
+FUEL-style & 2 margins, 24 original and 48 held-out vessels, plus same-machine \pgrid{} fixed & 168\\
+Tracking noise & \pgrid{}, FUEL-style $\times$ 2 margins, $\sigma=5$\,cm, 48 held-out vessels & 192\\}
+\providecommand{\NEWHELDOUTNOTE}{}
+\renewcommand{\NEWHELDOUTNOTE}{, although the held-out replication (Sec.~\ref{sec:new}) confirms the tank result on 24 new tanks, for all three structures}
+\providecommand{\NEWCONCL}{}
+\renewcommand{\NEWCONCL}{On 24 held-out tanks the gain replicated (\xHoTankD{} $[\xHoTankDlo,\xHoTankDhi]$), and a uniform small margin matched the adaptive policy's coverage with two to three times the contacts, so the clearance penalty, not only the smaller radius, is what makes the relaxation affordable.}

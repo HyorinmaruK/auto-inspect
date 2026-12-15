@@ -1,0 +1,339 @@
+
+\section{Simulation Study}
+\label{sec:sim}
+\emph{Generated vessels.} A seeded generator builds two families on the 0.1\,m
+grid. \emph{Tanks} are vertical cylinders (radius 2.0--3.0\,m, height
+3.5--5.0\,m) with a ring of heating-coil pipes 0.32--0.45\,m from the shell at
+0.30--0.50\,m pitch, four radial wall baffles, one or two horizontal segmental
+baffles with a 0.7--1.1\,m open segment, and an agitator. \emph{Boilers} are
+$3.6$--$4.6\times3.0$--$4.0\times4.0$--$5.0$\,m furnaces with two to four
+pendant tube banks at 0.30--0.50\,m pitch. We generate 18 of each; 12 are flown
+in clean air and 6 with dust and steam.
+
+\emph{Reconstructed ballast tanks.} From the public ballast-tank
+dataset~\cite{dharmadhikari2024} (BSD-3-Clause), in which RMF-Owl flew
+autonomously in two FPSO vessels and an oil tanker, we rebuild one flight from
+each of three sections on the same grid from the logged odometry and OS0-64
+point clouds: an FPSO double bottom (FPSO2), an oil-tanker side tank and an FPSO
+side tank (FPSO1). Hits are accumulated, free space is carved along rays, and
+never-observed space is solid. An occupancy hit-ratio of 0.7 reproduces the
+documented manhole sizes. OctoMap's default of 0.3 makes them one to two voxels
+narrower and is kept as a sensitivity check. Each real flight is also replayed through our sensor model and metric, to
+anchor our coverage rates against a real robot, not to compare autonomy stacks.
+
+\emph{Sensing and execution.} A simulated dome LiDAR ($120\times24$ rays,
+$\pm60^\circ$ elevation, 6\,m) with specular dropout on polished patches, and,
+in dusty trials, backscatter with a 20\,m mean free path~\cite{felix2025}, is
+the only sensor. The vehicle flies at 0.5\,m/s with a first-order
+autoregressive tracking error of per-axis standard deviation $\sigma=2.5$\,cm.
+Contacts are checked every 5\,cm against the true geometry, and the vehicle
+continues after a contact, as a collision-tolerant frame would. In the drift
+study the position estimate additionally performs a random walk in distance
+flown, with per-axis standard deviation $\kappa\sqrt{s}$ after $s$ metres and
+no loop closure. Each sweep is filed in the map at the estimated pose. Coverage
+is credited from LiDAR returns satisfying the $\delta/\theta$ test. In the
+real-scan and drift studies we also score, as a measurement no planner sees, an
+$85^\circ\times64^\circ$ camera that either points along the direction of
+flight or turns at each sweep to the best of 12 headings.
+
+\emph{Protocol and statistics.} Every planner flies every vessel with common
+random numbers, and vessels are the independent units. We report $C(600)$, the
+number of vessels reaching 0.8, the restricted mean time RMST$_{80}$ (missions
+that never reach 0.8 count as 600\,s) and contact events per mission. Intervals
+are 95\% percentile bootstrap intervals over vessels (10,000 resamples), and
+$p$-values are exact two-sided sign-flip tests with Holm correction within
+pre-declared families. The six adaptive-versus-fixed $C(600)$ contrasts are
+primary. The design, vessel counts, budget and metrics were fixed before the
+ablation. The external studies were designed after its results were known.
+Table~\ref{tab:studies} lists all studies. Pilot runs, parameter values and the
+full family definitions are in Appendix~\ref{app:details}.
+
+\begin{table}[t]
+\centering
+\caption{Studies and mission counts. Rows below the rule were added in this revision. All numbers in this paper are regenerated
+from the per-mission records by the released scripts.}
+\label{tab:studies}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{4.55cm}r@{}}
+\toprule
+Study & Design & Missions\\
+\midrule
+Ablation & 3 structures $\times$ 2 margins, 36 vessels & 216\\
+Sensitivity & \pgrid{}, $\rho_m\in\{13,16,19,22\}$\,cm and fixed 25\,cm, $\sigma\in\{1.25,2.5,5\}$\,cm, 24 vessels & 360\\
+NBVP & NBVP, NBVP-I $\times$ 2 margins, 36 vessels, plus \pgrid{} check & 192\\
+Real scan & 10 configurations, 3 sections, 4 replicates, plus 0.3 builds and replays & 168\\
+Drift & \pgrid{} at 5 drift levels; \ptree{}, \phyb{} at one; 24 vessels & 480\\
+\NEWSTUDYROWS
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\label{sec:results}
+All missions in all studies produced records. Studies re-flown on the original
+platform reproduced the released records on every deterministic field; a re-fly
+on another Python version is reported in Sec.~\ref{sec:new}.
+
+\subsection{The margin decides what is reachable, and hence coverage}
+In the generated tanks a fixed 0.25\,m margin leaves on average 38\% (range
+21--78\%) of the cage-reachable space connected to the entrance, while 0.13\,m
+leaves 99.5\%. In boilers the fixed margin leaves 61\% (44--71\%). A planner
+can only inspect what is visible from its connected space, and
+Fig.~\ref{fig:reach} shows that this largely determines the outcome. In the
+eight tanks where the fixed margin leaves 22--30\% connected, every fixed-margin
+structure stops early at 0.37--0.47 coverage, finding nothing informative within
+reach, while the adaptive planners continue to 0.61--0.96. In the four tanks
+where it leaves 72--78\%, both margins reach comparable coverage. In this
+generator, the segmental baffle's open segment separates the two groups: it is
+0.72--0.88\,m in the stalled tanks and 0.95--1.10\,m in the others. No tank has
+an intermediate share, so the data cannot say how the gain varies between the
+two bands.
+
+Over all clean-air tanks the adaptive margin raises $C(600)$ from 0.56--0.59 to
+0.82--0.86 (Table~\ref{tab:main}). The paired differences are $+0.28$
+$[+0.15,+0.39]$ for \pgrid{}, $+0.26$ $[+0.15,+0.37]$ for \ptree{} and $+0.26$
+$[+0.15,+0.36]$ for \phyb{}, all surviving Holm correction (adjusted
+$p\le0.008$). Vessels reaching 0.8 rise from 4, 4 and 3 of 12 to 10, 8 and 9,
+and RMST$_{80}$ falls by 99--123\,s. In boilers the fixed margin already reaches
+0.97, and the adaptive margin adds about 0.015, which is statistically clear and
+practically negligible.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/reachability.pdf}
+\caption{\textbf{Coverage follows the connected share of the fixed margin.}
+$C(600)$ against the share of cage-reachable space that the 0.25\,m margin
+leaves connected, clean air, (a)~12 tanks and (b)~12 boilers. Open markers:
+fixed margin; filled: adaptive. Each marker averages the three structures,
+whose within-vessel range has median 0.006 and maximum 0.17. The two tank bands
+correspond to different baffle openings.}
+\label{fig:reach}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Clean-air ablation, 12 tanks and 12 boilers per planner.}
+$C(600)$: mean with 95\% bootstrap interval; $\bar C$: mean coverage over the
+mission; $\ge0.8$: vessels reaching 0.8; RMST$_{80}$: restricted mean time to
+0.8; Contacts: events per mission; Any: missions with a contact; Decision and
+Repair: median per-mission wall-clock latency (Python/SciPy, eight missions in
+parallel), with $n$ missions having a repair.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{figs/table_main.tex}
+\end{table*}
+
+\subsection{Contacts are the price}
+The fixed margin produced essentially no contacts (none for \ptree{} and \phyb{}
+in clean air, 0.2 per mission for \pgrid{} in boilers). The adaptive margin
+produced 4.3--6.4 contact events per mission in tanks and 5.8--9.7 in boilers,
+with a contact in 10--12 of 12 missions in every cell. A 0.13\,m minimum around
+a 0.10\,m cage leaves 3\,cm, comparable to the 2.5\,cm tracking error, so
+contacts are expected. The sensitivity study
+(Appendix~\ref{app:sweep}) shows the trade-off is tunable. At 2.5\,cm noise, a
+16\,cm minimum cuts tank contacts from 6.4 to 1.5 per mission (paired
+$-4.92$ $[-7.42,-2.75]$, Holm-adjusted $p=0.032$), with mean coverage 0.796
+against 0.861 at 13\,cm and 0.586 for the fixed policy. Contacts at 16\,cm
+grow from 0.08 to 11.42 per mission as noise rises from 1.25 to 5\,cm, while
+coverage stays at 0.794--0.800.
+
+\subsection{Among our variants, structure is second-order}
+Next to the margin, our three structures differ little (Appendix
+Table~\ref{tab:contrasts}). The largest structure effect, \phyb{} covering
+0.04 less than \pgrid{} in tanks with the adaptive margin ($-0.039$
+$[-0.068,-0.018]$), is the only structure contrast to survive Holm correction,
+and only narrowly ($p=0.047$). The hybrid was designed in the expectation of a
+fivefold reduction in time to coverage. We do not observe it. With the same
+margin, its relative RMST$_{80}$ reduction against \pgrid{} or \ptree{} ranges
+from $-9\%$ to $+16\%$, with upper bounds at most 22\%, whereas fivefold is
+80\%.
+
+\subsection{A published planner: margin effect holds, structure matters}
+\label{sec:nbvp-results}
+Table~\ref{tab:nbvp} reports the NBVP study. The margin effect replicates: the
+adaptive margin raises tank coverage from 0.37 to 0.65 with NBVP
+($+0.278$ $[+0.185,+0.375]$) and from 0.31 to 0.54 with NBVP-I, and adds
+$+0.037$ and $+0.040$ in boilers, all four surviving Holm correction (adjusted
+$p=0.002$). Structure, however, is not second-order against NBVP. It covers
+0.21 less than \pgrid{} in tanks with either margin ($-0.214$
+$[-0.300,-0.142]$ fixed, $-0.211$ $[-0.316,-0.118]$ adaptive), and NBVP-I covers
+0.27--0.32 less. \pgrid{} covers more in 95 of the 96 vessel pairs. With the
+adaptive margin NBVP makes far fewer contacts (0.42 per tank mission against
+6.42). As an interpretation, not a measured mechanism, we attribute the gap to
+how NBVP commits to goals. It executes at most 1\,m of a branch per call, and
+its tree sees gain only within 1.5\,m of its nodes, whereas our structures
+select goals across the whole map. NBVP-I, which adds the inspection gain,
+covers no more. The conclusion about structure therefore holds only among
+planners that, like ours, select goals globally. The conclusion about the
+margin held for all five structures.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{NBVP~\cite{nbvp} ported to the harness, against \pgrid{}, clean
+air (12 vessels per family).} Columns as in Table~\ref{tab:main}; NBVP-I adds
+the inspection gain. \pgrid{} rows are the ablation's missions, rerun with
+identical records. Dec.: median decision latency in this run, on a busy host
+(\pgrid{}'s are 2.3--2.9$\times$ those in Table~\ref{tab:main}), comparable only
+within this table.}
+\label{tab:nbvp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{figs/table_nbvp.tex}
+\end{table*}
+
+\subsection{A FUEL-style frontier baseline}
+\label{sec:fuel}
+Table~\ref{tab:fuel} compares our FUEL-style reimplementation with \pgrid{},
+re-flown on the same machine. The margin effect is as large for the frontier
+tour as for our planners: the adaptive margin raises tank $C(600)$ by
+$\xFuOTankD$ $[\xFuOTankDlo,\xFuOTankDhi]$ on the original and $\xFuHTankD$
+$[\xFuHTankDlo,\xFuHTankDhi]$ on the held-out tanks (Holm-adjusted
+$p\xFuOTankP$ and $p\xFuHTankP$), and the fixed margin's connected share again
+predicts the gain (correlations $\xFuOTankCorr$ and $\xFuHTankCorr$). In boilers
+it adds $\xFuOBoilerD$ and $\xFuHBoilerD$. At equal margin the frontier tour is
+the better structure, but by a small amount. With the adaptive margin it covers
+$\xStOTankAdaptiveD$ $[\xStOTankAdaptiveDlo,\xStOTankAdaptiveDhi]$ more than
+\pgrid{} in the original tanks ($p\xStOTankAdaptiveP$, Holm over eight
+structure contrasts) and $\xStHTankAdaptiveD$
+$[\xStHTankAdaptiveDlo,\xStHTankAdaptiveDhi]$ in the held-out tanks
+($p\xStHTankAdaptiveP$), and it flies shorter paths in every cell. With the
+fixed margin both structures stall at the same coverage in tanks. Contacts do
+not differ significantly after correction. The tour structure is thus worth
+0.02--0.06 of tank coverage where the margin is worth 0.33--0.36.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{FUEL-style frontier baseline (our reimplementation) against
+\pgrid{}}, clean air, $\sigma=2.5$\,cm, same vessels and seeds, both re-flown on
+the same machine. Means; path: distance flown within the 600\,s budget
+(at most 300\,m).}
+\label{tab:fuel}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\input{figs_ext/table_fuel.tex}
+\end{table}
+
+\subsection{Real ballast-tank geometry}
+\label{sec:realscan}
+On the reconstructed sections (Table~\ref{tab:realscan}, Appendix~\ref{app:external}) the margin matters
+exactly where it disconnects the section. In the double bottom, where the fixed
+margin leaves 7\% connected, the adaptive margin raises coverage from
+0.15--0.19 to 0.29--0.30 for our structures and from 0.10 to 0.22 for both NBVP
+variants, in every replicate. Coverage stays low because this 758\,m$^3$
+section is still being explored at 600\,s. In the two side tanks, where the
+fixed margin leaves 65\% and 76\%, our structures cover 0.81--0.90 with either
+margin, within 0.06 of each other. One voxel of reconstruction can decide which
+case applies. With OctoMap's default hit ratio, the oil-tanker manholes narrow
+enough that the fixed margin leaves 20\% connected instead of 65\%, and
+fixed-margin \pgrid{} stops at 0.30 coverage instead of 0.90, while the
+adaptive margin still reaches 0.84. Replayed through our metric, the real flights covered 0.03--0.21 of their
+sections in 38--66\,m, and at equal distance flown accrued coverage at rates
+comparable to or slower than our planners (Appendix Fig.~\ref{fig:realscan}).
+The real robot was built for its camera and our planners for this metric, so
+this places our coverage rates within the range of a real flight rather than
+ranking the two.
+
+
+\subsection{Localization drift costs contacts first}
+\label{sec:drift}
+With drift of 2\,cm per axis after 100\,m, the map is almost never shifted, but
+the vehicle flies a few centimetres from where it believes it is. That alone
+raises the adaptive margin's contacts from 6.4 to 16.3 per tank mission and from
+7.8 to 16.2 per boiler mission, while the fixed margin stays at 0.0 and 0.7
+(Fig.~\ref{fig:drift}). The fixed margin absorbs drift up to 10\,cm per 100\,m
+with at most 2.2 contacts per mission. The coverage gain shrinks but persists.
+In tanks it falls from $+0.275$ at zero drift to $+0.232$ at 10\,cm and $+0.091$
+$[+0.005,+0.194]$ at 40\,cm per 100\,m. These intervals exclude zero, but no
+tank contrast survives Holm correction in this family of twelve (adjusted
+$p=0.055$--$0.28$). At 10\,cm per 100\,m, \ptree{} and \phyb{} respond as
+\pgrid{} does. As an inference, the adaptive policy's 3\,cm of spare clearance
+is smaller than the misregistration any real map has, so the drift-free contact
+counts are optimistic.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/drift.pdf}
+\caption{\textbf{Drift costs the adaptive margin contacts before it costs
+either margin coverage.} \pgrid{} under both margins against drift (per-axis
+standard deviation after 100\,m flown), 12 clean-air vessels per family. Means
+with 95\% bootstrap bands.}
+\label{fig:drift}
+\end{figure*}
+
+\subsection{Camera-grade coverage}
+With the best heading, an $85^\circ\times64^\circ$ camera credits about two
+thirds of what the LiDAR proxy credits in tanks (0.38--0.58 against 0.56--0.86)
+and about three quarters in boilers (Appendix Table~\ref{tab:camera}). Absolute
+coverage values are therefore specific to the proxy. The margin effect
+survives in tanks: with the best heading the adaptive margin adds 0.16--0.18
+(Holm-adjusted $p=0.023$--$0.031$), about two thirds of its proxy effect.
+
+\input{rev/sec_new.tex}
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\emph{What the studies say.} The clearance policy is the factor that carried
+across everything we varied: five structures, generated and real geometry,
+drift and camera scoring. In each case the gain followed the connected share
+$s(\rho_c)$ of the conservative margin, which can be computed from a map before
+flight. That suggests a simple rule: relax the margin when the remaining
+inspection targets lie outside $\mathcal{R}_{\rho_c}$, and size the minimum
+radius from the cage \emph{plus} the expected tracking and map error. Structure
+mattered little among planners with global goal selection in vessels about 50
+voxels on a side, where an exhaustive Dijkstra sweep is affordable; ordering
+goals by a global tour, as FUEL does, was the one structural change that
+helped consistently. Larger
+vessels, finer grids or slower processors could change that.
+
+\emph{Limitations.} Everything is simulated. No hardware has flown our
+planners, the proposed estimator is not evaluated, and drift is a random walk,
+not a real estimator's failure modes. Coverage is credited from LiDAR returns,
+and the denominator ignores occlusion. Dynamics are kinematic with an
+autoregressive tracking error, and a contact does not alter the trajectory, so
+contact counts measure geometric overlap, not damage. Effect sizes depend on the
+geometry. The share of stalled tanks reflects where the generator's
+0.7--1.1\,m baffle openings sit relative to the roughly 0.9\,m that a 0.25\,m
+margin needs, and the three reconstructed sections come from one flight each.
+The literature comparators are one port of NBVP with three adaptations and a
+partial reimplementation of FUEL's structure (no LKH, local refinement, yaw or
+trajectory optimisation), not the original code. The environment was
+adjusted in pilot runs on vessels that remain in the study set\NEWHELDOUTNOTE,
+and with 12 vessels per cell the bootstrap intervals may undercover.
+
+\section{Conclusion}
+\label{sec:conclusion}
+For a collision-tolerant drone inspecting fixture-dense vessels, the planner's
+clearance margin decided how much of the vessel was inspected, more than the
+structure of its search did among our own planners; against a ported NBVP
+planner the margin effect held but structure also mattered. Relaxing a 0.25\,m margin to 0.13\,m where passages are
+tight raised generated-tank coverage from below 0.6 to above 0.8 in 600\,s, at
+four to six contacts per mission in the original clean-air tanks, and the gain tracked how much of the vessel
+the conservative margin left connected. The effect held for a ported NBVP
+planner and a FUEL-style frontier tour, on real ballast-tank geometry and under
+camera scoring; the tour structure was worth a tenth as much as the margin. A few
+centimetres of localization drift more than doubled its contacts.
+\NEWCONCL{} The next steps are to fly these policies on a physical mock-up with
+a real estimator (Appendix~\ref{app:hardware}) and to run further published
+planners in the same harness.
+
+\ifanonymous\else
+\section*{Acknowledgments}
+This work began as a course project for EK\,505 (Introduction to Robotics) at
+Boston University, taught by Prof.\ Roberto Tron. Experiments were run and
+tracked with OpenResearch~\cite{openresearch}.
+\fi
+
+\section*{Data and Code Availability}
+\ifanonymous
+Code, per-mission records and analysis scripts are provided as an anonymized
+supplementary archive.
+\else
+The repository contains the generator, simulator, planners, NBVP port,
+reconstruction tools, all per-mission records and the analysis scripts that
+regenerate every table and figure. The reconstructed sections derive from the
+NTNU ballast water tank dataset~\cite{dharmadhikari2024} (BSD 3-Clause).
+Archive: Zenodo, [DOI to be added at deposit]; code MIT, data and manuscript
+CC BY 4.0.
+\fi

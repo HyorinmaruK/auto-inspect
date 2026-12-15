@@ -1,0 +1,227 @@
+
+\appendices
+
+\section{Implementation and Protocol Details}
+\label{app:details}
+\emph{Mapping.} Each sweep updates the log-odds map by ray casting (hit
+$+0.85$, miss $-0.4$, clamped to $[-2,3.5]$). A voxel is occupied once its
+log-odds reaches 1.2, so one isolated return cannot create an obstacle but two
+consistent ones can. Free voxels have negative log-odds. Viewpoints with $g<30$
+voxels, or within 0.4\,m of a previously reached goal, are not considered.
+
+\emph{Tree details.} \ptree{} uses steer step 0.6\,m and choose-parent and
+rewire steps in a radius $\min\{3(\ln n/n)^{1/3},1\}$\,m. The radius constant is
+ad hoc and the sample counts are small, so the asymptotic optimality
+of~\cite{karaman2011} does not apply. Every graph search is Dijkstra run to
+completion. For point-to-point repair, A$^\ast$~\cite{hart1968} would return the
+same cost with less effort. Plans are shortened by line-of-sight shortcuts that
+never pass a voxel with a higher penalty than the segment they replace. When new
+map data invalidates a path, \pgrid{} and \phyb{} re-run Dijkstra to the same
+goal, and \ptree{} regrows its tree. A goal whose gain drops below 30\% of its
+value at selection is abandoned.
+
+\emph{Sensing.} A smooth random field marks 20--60\% of tank surfaces and
+5--25\% of boiler surfaces as polished. A ray hitting such a patch returns
+nothing with probability 0.8 beyond $45^\circ$ incidence and 0.2 otherwise. The
+tracking error has correlation 0.95 per 5\,cm of travel. Drift levels are
+$\kappa\in\{0.002,0.005,0.01,0.02,0.04\}$\,m$/\sqrt{\mathrm{m}}$, that is, 2--40\,cm
+per axis after 100\,m.
+
+\emph{Statistics.} Of the 56 paired comparisons in Table~\ref{tab:contrasts},
+48 are Holm-corrected in three families: the six primary adaptive-versus-fixed
+$C(600)$ contrasts; the 24 structure contrasts on $C(600)$, RMST$_{80}$ and
+contacts; and the 18 remaining adaptive-versus-fixed contrasts. The eight
+structure contrasts on $\bar C$ are descriptive. The sensitivity study uses one
+family of 42 contrasts per endpoint. The NBVP study's families are its four
+margin contrasts and the eight contrasts of each NBVP variant against \pgrid{}.
+The drift study's family is the twelve adaptive-versus-fixed $C(600)$ contrasts
+across six levels and two families. Six-vessel dust results and the
+single-vessel real-scan results are descriptive.
+
+\emph{Pilot runs.} Vessel dimensions, the inspection criterion and the mapping
+rules were adjusted in pilot runs on seeds 100, 101, 200 and 201, which remain
+in the study set. The vessels were enlarged and the criterion tightened so that
+coverage did not saturate. The near-field rejection and two-hit rules were
+added, and the dust mean free path was lengthened from 8 to 20\,m after dust
+blocked the vehicle at the start. Planner parameters
+($\rho_c,\rho_m,\beta,\lambda$, minimum gain and sample counts) were fixed
+before the ablation.
+
+\section{Additional Ablation Results}
+\label{app:ablation}
+Fig.~\ref{fig:curves} shows coverage over time, Fig.~\ref{fig:tradeoff} the
+coverage--contact trade-off, Table~\ref{tab:contrasts} all paired contrasts and
+Table~\ref{tab:dust} the dust-and-steam vessels. In dusty tanks the clean-air
+pattern holds. In one dusty boiler, fixed-margin \pgrid{} and \phyb{} stopped
+after about 6\,m with 0.10 and 0.14 coverage: three consecutive decisions found
+no informative viewpoint at 0.25\,m believed clearance. We have not isolated why
+fixed-margin \ptree{} completed that vessel.
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/coverage_curves.pdf}
+\caption{Coverage against flight time, clean air, (a)~12 tanks, (b)~12 boilers.
+Means with 95\% bootstrap bands; dashed/open: fixed margin, solid/filled:
+adaptive. Coverage is held at its final value after a mission ends early.}
+\label{fig:curves}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/tradeoff.pdf}
+\caption{Coverage at 600\,s against contact events per mission, clean air,
+(a)~tanks, (b)~boilers. Faded: individual vessels; large: means with 95\%
+intervals; arrows go from fixed to adaptive. Contact axis linear below 1,
+logarithmic above.}
+\label{fig:tradeoff}
+\end{figure*}
+
+\begin{table*}[!tbp]
+\centering
+\caption{Paired contrasts in clean air (mean difference over 12 vessels, 95\%
+bootstrap interval; $\Delta$RMST$_{80}$ in s). $^\dagger$: primary contrast,
+all significant after Holm correction (adjusted $p\le0.008$). Of the 24
+structure contrasts on $C(600)$, RMST$_{80}$ and contacts, only tank $C(600)$ of
+\phyb{} against \pgrid{} with the adaptive margin survives ($p=0.047$).}
+\label{tab:contrasts}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{figs/table_contrasts.tex}
+\end{table*}
+
+\begin{table*}[!tbp]
+\centering
+\caption{Dust and steam, six vessels per family. $C(600)$: mean (min--max);
+$\ge0.8$: vessels reaching 0.8; Contacts: mean per mission. Descriptive.}
+\label{tab:dust}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{figs/table_dust.tex}
+\end{table*}
+
+\section{Sensitivity to Minimum Radius and Tracking Noise}
+\label{app:sweep}
+\pgrid{} revisits the 24 clean-air vessels at $\rho_m\in\{13,16,19,22\}$\,cm and
+fixed 25\,cm, at $\sigma\in\{1.25,2.5,5\}$\,cm (Table~\ref{tab:sweep},
+Fig.~\ref{fig:sweep}). The 19 and 22\,cm settings leave about half the tank
+space connected (50.4\% and 50.1\%) and give similar coverage (0.660--0.665).
+In boilers, 13 and 16\,cm average at least 0.978 coverage at every noise level.
+At 5\,cm noise, 16\,cm gains 0.010 boiler coverage over the fixed policy
+$[0.007,0.014]$ but adds 20.0 contacts per mission $[13.0,27.1]$. Single boilers
+occasionally stopped within 15\,s at the larger radii (seed 211 at 1.25\,cm,
+seed 207 at 5\,cm).
+
+\begin{table*}[!tbp]
+\centering
+\caption{\pgrid{} sensitivity. $\rho$: adaptive minimum or fixed radius;
+$\sigma$: tracking-noise scale. Means over 12 clean-air vessels per family.}
+\label{tab:sweep}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{figs/table_clearance_sweep.tex}
+\end{table*}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/clearance_tradeoff.pdf}
+\caption{Coverage and contacts across minimum radii and tracking noise, \pgrid{},
+(a)~tanks, (b)~boilers. Cell means with pointwise 95\% intervals.}
+\label{fig:sweep}
+\end{figure}
+
+\section{External-Study Details}
+\label{app:external}
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/realscan_distance.pdf}
+\caption{Real and simulated flights at equal distance flown in the three
+reconstructed sections: \pgrid{} and NBVP under both margins (means of four
+replicates) and the replayed real flight (black, to its end). First 100\,m of
+the 300\,m missions.}
+\label{fig:realscan}
+\end{figure*}
+
+\begin{table}[!htbp]
+\centering
+\caption{Camera-grade $C(600)$ of the clean-air ablation missions at
+$\delta=1.0$\,m: LiDAR proxy, camera along the direction of flight (Travel), or
+turned to the best of 12 headings (Best). $\Delta$: adaptive minus fixed;
+$^\ast$: Holm-adjusted $p<0.05$ (family of six best-heading contrasts).}
+\label{tab:camera}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{figs/table_camera.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Localization drift, \pgrid{}, 12 clean-air vessels per family. Drift:
+per-axis standard deviation after 100\,m; F/A: fixed/adaptive margin. Means of
+$C(600)$ and contacts per mission.}
+\label{tab:drift}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{figs/table_drift.tex}
+\end{table}
+
+Under drift the fixed margin's coverage rises (0.59 to 0.71 in tanks at the
+highest level) because it flies farther and stops early less often while
+colliding 34 times per mission, consistent with a drifting map misplacing walls
+by more than the margin (Table~\ref{tab:drift}). On the reconstructed sections
+the best-heading camera credits our structures with 0.52--0.72 in the side
+tanks, and the real flights' logged camera attitude credits 0.01--0.06 at
+1.0\,m.
+
+\section{Hardware Validation Plan (not performed)}
+\label{app:hardware}
+A reduced-scale prototype will fly inside a physical mock-up that reproduces the
+clearances driving the simulated results: a 1.5\,m-radius cylindrical section
+with a coil ring 0.3--0.4\,m from the shell and a segmental baffle of
+adjustable opening, plus a tube-bank module with 0.30--0.50\,m pitch, built from
+steel sheet and conduit for realistic reflectivity. Motion capture will give
+ground-truth pose, clearance and contacts, and painted defect proxies on hidden
+faces will give a coverage ground truth. Each planner configuration and a human
+pilot with a first-person camera will fly each layout repeatedly.
+
+\section{Revision Experiments: Details}
+\label{app:revision}
+\emph{Reproducibility on another platform.} We re-flew \xVerN{} released
+ablation missions (two clean and one dusty vessel per family, all six
+planners) under a different Python version. \xVerExact{} reproduced their
+records up to floating-point rounding. In the other \xVerDiv{}, rounding
+differences changed the trajectory slightly. $C(600)$ moved by at most
+$\xVerMaxDC$, and contact counts moved by up to nine events in one boiler
+mission. So the released fingerprints certify a platform, while the paper's
+conclusions are far larger than this drift. Contrasts in Sec.~\ref{sec:new} are therefore
+computed against references re-flown on the same machine.
+
+\begin{table*}[!tbp]
+\centering
+\caption{\textbf{Reconstructed ballast-tank sections (primary builds).}
+$C(600)$: mean over four replicates (min--max); Contacts: events per mission.
+Connected share: share of cage-reachable space left connected by the 0.25 /
+0.13\,m margins. Real flight: the logged RMF-Owl flight replayed through the
+same sensor model and metric, at the end of the flight (length given), with
+contacts of a 0.10\,m ball on the logged path. One vessel per section;
+descriptive.}
+\label{tab:realscan}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{figs/table_realscan.tex}
+\end{table*}
+
+Table~\ref{tab:uniform} gives the uniform-margin study summarized in
+Sec.~\ref{sec:new}.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Uniform small margin versus adaptive policy} (\pgrid{}, 12
+clean-air vessels per family, $\sigma=2.5$\,cm). Uniform: traversable iff
+$\hat c\ge\rho$, no clearance penalty. $^\ddagger$Paired difference against the
+adaptive policy ($\beta=3$) with the same minimum radius, re-flown on the same
+machine. $C(600)$ with 95\% bootstrap interval; contacts are means per mission.}
+\label{tab:uniform}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\linewidth}{!}{\input{figs_ext/table_ext.tex}}
+\end{table}

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+results/
+dist/
+paper.pdf
+paper_anon.pdf
+paper_partial.pdf
+results_ext/*.tmp

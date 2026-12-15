@@ -1,0 +1,145 @@
+== paired contrasts, clean air (mean diff [95% bootstrap CI], raw sign-flip p, Holm-adjusted p within family)
+  tank   grid_adaptive    - grid_fixed     c600                +0.275 [+0.151, +0.393] p=0.0078 holm[primary]=0.0078 (+8/-4/=0)
+  tank   grid_adaptive    - grid_fixed     auc                 +0.173 [+0.094, +0.251] p=0.0073 holm[inflation-secondary]=0.0659 (+9/-3/=0)
+  tank   grid_adaptive    - grid_fixed     rmst                 $-$123 [$-$220, $-$35] p=0.0332 holm[inflation-secondary]=0.1992 (+3/-7/=2)
+  tank   grid_adaptive    - grid_fixed     contacts                 +6.4 [+3.2, +10.2] p=0.0010 holm[inflation-secondary]=0.0156 (+11/-0/=1)
+  tank   tree_adaptive    - tree_fixed     c600                +0.264 [+0.155, +0.370] p=0.0005 holm[primary]=0.0029 (+12/-0/=0)
+  tank   tree_adaptive    - tree_fixed     auc                 +0.174 [+0.107, +0.240] p=0.0010 holm[inflation-secondary]=0.0156 (+11/-1/=0)
+  tank   tree_adaptive    - tree_fixed     rmst                  $-$99 [$-$168, $-$40] p=0.0078 holm[inflation-secondary]=0.0659 (+0/-8/=4)
+  tank   tree_adaptive    - tree_fixed     contacts                  +5.1 [+3.8, +6.6] p=0.0005 holm[inflation-secondary]=0.0088 (+12/-0/=0)
+  tank   hybrid_adaptive  - hybrid_fixed   c600                +0.255 [+0.146, +0.361] p=0.0024 holm[primary]=0.0059 (+11/-1/=0)
+  tank   hybrid_adaptive  - hybrid_fixed   auc                 +0.166 [+0.089, +0.239] p=0.0020 holm[inflation-secondary]=0.0273 (+10/-2/=0)
+  tank   hybrid_adaptive  - hybrid_fixed   rmst                 $-$115 [$-$198, $-$43] p=0.0039 holm[inflation-secondary]=0.0391 (+0/-9/=3)
+  tank   hybrid_adaptive  - hybrid_fixed   contacts                  +4.3 [+2.7, +6.2] p=0.0020 holm[inflation-secondary]=0.0273 (+10/-0/=2)
+  tank   hybrid_fixed     - grid_fixed     c600          $-$0.019 [$-$0.040, $-$0.003] p=0.0513 holm[structure]=0.8716 (+4/-8/=0)
+  tank   hybrid_fixed     - grid_fixed     auc             $-$0.009 [$-$0.021, +0.003] p=0.2075 holm[exploratory]=nan (+3/-9/=0)
+  tank   hybrid_fixed     - grid_fixed     rmst                          +28 [+5, +63] p=0.1250 holm[structure]=1.0000 (+4/-0/=8)
+  tank   hybrid_fixed     - grid_fixed     contacts                  +0.0 [+0.0, +0.0] p=1.0000 holm[structure]=1.0000 (+0/-0/=12)
+  tank   hybrid_fixed     - tree_fixed     c600              +0.002 [$-$0.007, +0.008] p=0.6104 holm[structure]=1.0000 (+9/-3/=0)
+  tank   hybrid_fixed     - tree_fixed     auc               +0.007 [$-$0.001, +0.018] p=0.1577 holm[exploratory]=nan (+9/-3/=0)
+  tank   hybrid_fixed     - tree_fixed     rmst                          +1 [$-$8, +9] p=1.0000 holm[structure]=1.0000 (+2/-2/=8)
+  tank   hybrid_fixed     - tree_fixed     contacts                  +0.0 [+0.0, +0.0] p=1.0000 holm[structure]=1.0000 (+0/-0/=12)
+  tank   hybrid_adaptive  - grid_adaptive  c600          $-$0.039 [$-$0.068, $-$0.018] p=0.0020 holm[structure]=0.0469 (+2/-10/=0)
+  tank   hybrid_adaptive  - grid_adaptive  auc             $-$0.016 [$-$0.042, +0.008] p=0.2603 holm[exploratory]=nan (+3/-9/=0)
+  tank   hybrid_adaptive  - grid_adaptive  rmst                          +37 [+9, +67] p=0.0391 holm[structure]=0.7031 (+8/-2/=2)
+  tank   hybrid_adaptive  - grid_adaptive  contacts              $-$2.1 [$-$5.2, +0.7] p=0.2559 holm[structure]=1.0000 (+4/-6/=2)
+  tank   hybrid_adaptive  - tree_adaptive  c600            $-$0.008 [$-$0.023, +0.007] p=0.3604 holm[structure]=1.0000 (+6/-6/=0)
+  tank   hybrid_adaptive  - tree_adaptive  auc             $-$0.001 [$-$0.023, +0.019] p=0.9023 holm[exploratory]=nan (+7/-5/=0)
+  tank   hybrid_adaptive  - tree_adaptive  rmst                     $-$15 [$-$44, +10] p=0.3555 holm[structure]=1.0000 (+4/-5/=3)
+  tank   hybrid_adaptive  - tree_adaptive  contacts              $-$0.8 [$-$2.4, +1.1] p=0.4951 holm[structure]=1.0000 (+4/-7/=1)
+  boiler grid_adaptive    - grid_fixed     c600                +0.016 [+0.007, +0.029] p=0.0005 holm[primary]=0.0029 (+12/-0/=0)
+  boiler grid_adaptive    - grid_fixed     auc               +0.002 [$-$0.006, +0.013] p=0.7417 holm[inflation-secondary]=1.0000 (+6/-6/=0)
+  boiler grid_adaptive    - grid_fixed     rmst                           +9 [+3, +16] p=0.0234 holm[inflation-secondary]=0.1641 (+9/-3/=0)
+  boiler grid_adaptive    - grid_fixed     contacts                 +7.5 [+4.2, +11.2] p=0.0020 holm[inflation-secondary]=0.0273 (+10/-0/=2)
+  boiler tree_adaptive    - tree_fixed     c600                +0.015 [+0.007, +0.027] p=0.0010 holm[primary]=0.0039 (+11/-1/=0)
+  boiler tree_adaptive    - tree_fixed     auc                 +0.009 [+0.001, +0.017] p=0.0669 holm[inflation-secondary]=0.3345 (+10/-2/=0)
+  boiler tree_adaptive    - tree_fixed     rmst                         +2 [$-$6, +10] p=0.6802 holm[inflation-secondary]=1.0000 (+8/-4/=0)
+  boiler tree_adaptive    - tree_fixed     contacts                 +9.7 [+5.6, +14.3] p=0.0005 holm[inflation-secondary]=0.0088 (+12/-0/=0)
+  boiler hybrid_adaptive  - hybrid_fixed   c600                +0.015 [+0.006, +0.027] p=0.0020 holm[primary]=0.0059 (+10/-2/=0)
+  boiler hybrid_adaptive  - hybrid_fixed   auc               +0.006 [$-$0.000, +0.013] p=0.0986 holm[inflation-secondary]=0.3945 (+9/-3/=0)
+  boiler hybrid_adaptive  - hybrid_fixed   rmst                       $-$2 [$-$10, +6] p=0.6211 holm[inflation-secondary]=1.0000 (+6/-6/=0)
+  boiler hybrid_adaptive  - hybrid_fixed   contacts                  +5.8 [+2.8, +9.5] p=0.0020 holm[inflation-secondary]=0.0273 (+10/-0/=2)
+  boiler hybrid_fixed     - grid_fixed     c600                +0.003 [+0.001, +0.004] p=0.0063 holm[structure]=0.1333 (+11/-1/=0)
+  boiler hybrid_fixed     - grid_fixed     auc                 +0.011 [+0.007, +0.016] p=0.0010 holm[exploratory]=nan (+11/-1/=0)
+  boiler hybrid_fixed     - grid_fixed     rmst                    $-$12 [$-$19, $-$4] p=0.0210 holm[structure]=0.3989 (+2/-10/=0)
+  boiler hybrid_fixed     - grid_fixed     contacts              $-$0.2 [$-$0.7, +0.0] p=0.5000 holm[structure]=1.0000 (+0/-2/=10)
+  boiler hybrid_fixed     - tree_fixed     c600                +0.002 [+0.000, +0.003] p=0.0581 holm[structure]=0.9297 (+10/-2/=0)
+  boiler hybrid_fixed     - tree_fixed     auc               +0.003 [$-$0.000, +0.007] p=0.1143 holm[exploratory]=nan (+9/-3/=0)
+  boiler hybrid_fixed     - tree_fixed     rmst                         +4 [$-$1, +10] p=0.1880 holm[structure]=1.0000 (+9/-3/=0)
+  boiler hybrid_fixed     - tree_fixed     contacts                  +0.0 [+0.0, +0.0] p=1.0000 holm[structure]=1.0000 (+0/-0/=12)
+  boiler hybrid_adaptive  - grid_adaptive  c600                +0.002 [+0.001, +0.003] p=0.0166 holm[structure]=0.3320 (+9/-3/=0)
+  boiler hybrid_adaptive  - grid_adaptive  auc                 +0.015 [+0.007, +0.022] p=0.0059 holm[exploratory]=nan (+11/-1/=0)
+  boiler hybrid_adaptive  - grid_adaptive  rmst                   $-$23 [$-$31, $-$12] p=0.0029 holm[structure]=0.0674 (+1/-11/=0)
+  boiler hybrid_adaptive  - grid_adaptive  contacts              $-$1.9 [$-$5.1, +1.3] p=0.3115 holm[structure]=1.0000 (+4/-7/=1)
+  boiler hybrid_adaptive  - tree_adaptive  c600              +0.001 [$-$0.000, +0.003] p=0.2402 holm[structure]=1.0000 (+6/-6/=0)
+  boiler hybrid_adaptive  - tree_adaptive  auc               +0.001 [$-$0.004, +0.006] p=0.6523 holm[exploratory]=nan (+8/-4/=0)
+  boiler hybrid_adaptive  - tree_adaptive  rmst                          +0 [$-$7, +8] p=0.9097 holm[structure]=1.0000 (+6/-6/=0)
+  boiler hybrid_adaptive  - tree_adaptive  contacts            $-$3.8 [$-$6.1, $-$1.8] p=0.0039 holm[structure]=0.0859 (+0/-9/=3)
+  family primary: 6 tests; CI excludes 0 in 6; Holm p<0.05 in 6
+  family structure: 24 tests; CI excludes 0 in 10; Holm p<0.05 in 1
+  family inflation-secondary: 18 tests; CI excludes 0 in 14; Holm p<0.05 in 9
+
+== reachability: share of cage-reachable free space left connected by each margin (18 vessels per kind)
+  tank   reach_rho_cons  mean 0.379 min 0.212 max 0.775 n=18
+  tank   reach_rho_min   mean 0.995 min 0.993 max 0.996 n=18
+  boiler reach_rho_cons  mean 0.610 min 0.439 max 0.709 n=18
+  boiler reach_rho_min   mean 0.996 min 0.991 max 0.998 n=18
+
+== clean-air tanks: coverage by how much the fixed margin leaves connected
+  grid   fixed: 4 vessels with >50% connected: C(600) 0.86-0.90; 8 vessels with <=50%: 0.38-0.47; adaptive on those 8: 0.76-0.96; connected share 0.22-0.30 (low), 0.72-0.78 (high); fixed missions ended early: 8/12
+  tree   fixed: 4 vessels with >50% connected: C(600) 0.81-0.86; 8 vessels with <=50%: 0.37-0.46; adaptive on those 8: 0.68-0.95; connected share 0.22-0.30 (low), 0.72-0.78 (high); fixed missions ended early: 8/12
+  hybrid fixed: 4 vessels with >50% connected: C(600) 0.78-0.87; 8 vessels with <=50%: 0.37-0.47; adaptive on those 8: 0.61-0.94; connected share 0.22-0.30 (low), 0.72-0.78 (high); fixed missions ended early: 8/12
+
+== coverage versus connected share of the 0.25 m margin, clean air (the reachability figure)
+  tank   connected shares (12 vessels): 0.22 0.23 0.24 0.25 0.26 0.26 0.27 0.30 0.72 0.72 0.77 0.78
+    tank   share<=0.5 fixed    vessels= 8 missions=24 C(600) mean 0.434 range 0.37-0.47
+    tank   share<=0.5 adaptive vessels= 8 missions=24 C(600) mean 0.831 range 0.61-0.96
+    tank   share>0.5  fixed    vessels= 4 missions=12 C(600) mean 0.849 range 0.78-0.90
+    tank   share>0.5  adaptive vessels= 4 missions=12 C(600) mean 0.850 range 0.83-0.89
+    tank   per-vessel gain from the adaptive margin (mean of the three structures): min -0.004 max +0.500
+  boiler connected shares (12 vessels): 0.50 0.58 0.59 0.59 0.61 0.62 0.66 0.68 0.68 0.70 0.71 0.71
+    boiler all        fixed    vessels=12 missions=36 C(600) mean 0.967 range 0.88-0.99
+    boiler all        adaptive vessels=12 missions=36 C(600) mean 0.982 range 0.95-0.99
+    boiler per-vessel gain from the adaptive margin (mean of the three structures): min -0.001 max +0.075
+  within-vessel spread of C(600) across the three structures: median 0.006, max 0.17
+
+== which generator parameter splits the clean-air tanks (fixed margin stalls vs not)
+  stalled (<=50% connected)  n= 8 h_open     min 0.72 max 0.88
+  stalled (<=50% connected)  n= 8 coil_gap   min 0.33 max 0.43
+  stalled (<=50% connected)  n= 8 coil_pitch min 0.31 max 0.47
+  stalled (<=50% connected)  n= 8 R          min 2.15 max 2.98
+  stalled (<=50% connected)  n= 8 n_baffles  min 1.00 max 2.00
+  not stalled (>50%)         n= 4 h_open     min 0.95 max 1.10
+  not stalled (>50%)         n= 4 coil_gap   min 0.34 max 0.42
+  not stalled (>50%)         n= 4 coil_pitch min 0.33 max 0.45
+  not stalled (>50%)         n= 4 R          min 2.54 max 2.86
+  not stalled (>50%)         n= 4 n_baffles  min 1.00 max 1.00
+
+== original hypothesis: relative reduction of RMST80 (1 - new/base), 95% bootstrap CI; 0.80 would be a fivefold speed-up
+  tank   hybrid_adaptive  vs grid_fixed      +15.9% [  +1.1%,  +31.7%]
+  tank   hybrid_adaptive  vs tree_fixed      +20.0% [  +7.3%,  +34.2%]
+  tank   hybrid_fixed     vs grid_fixed       -5.2% [ -12.2%,   -0.8%]
+  tank   hybrid_fixed     vs tree_fixed       -0.1% [  -1.6%,   +1.4%]
+  tank   hybrid_adaptive  vs grid_adaptive    -8.7% [ -17.2%,   -1.9%]
+  tank   hybrid_adaptive  vs tree_adaptive    +3.1% [  -2.3%,   +9.5%]
+  boiler hybrid_adaptive  vs grid_fixed      +10.2% [  +4.2%,  +16.3%]
+  boiler hybrid_adaptive  vs tree_fixed       -1.9% [  -7.8%,   +3.8%]
+  boiler hybrid_fixed     vs grid_fixed       +8.6% [  +2.8%,  +13.6%]
+  boiler hybrid_fixed     vs tree_fixed       -3.7% [  -8.8%,   +1.3%]
+  boiler hybrid_adaptive  vs grid_adaptive   +16.0% [  +8.5%,  +21.7%]
+  boiler hybrid_adaptive  vs tree_adaptive    -0.4% [  -6.8%,   +5.8%]
+
+== reach 0.8 coverage within 600 s (clean air, vessels)
+  tank: grid_fixed 4/12, grid_adaptive 10/12, tree_fixed 4/12, tree_adaptive 8/12, hybrid_fixed 3/12, hybrid_adaptive 9/12
+  boiler: grid_fixed 12/12, grid_adaptive 12/12, tree_fixed 12/12, tree_adaptive 12/12, hybrid_fixed 12/12, hybrid_adaptive 12/12
+
+== latency (median over missions of the per-mission median, ms; clean air; repair n = missions with >=1 repair)
+  tank   grid   fixed    decision   11.7  repair   10.7 (n=6)
+  tank   grid   adaptive decision   35.1  repair   24.0 (n=4)
+  tank   tree   fixed    decision   98.8  repair   80.9 (n=7)
+  tank   tree   adaptive decision   47.6  repair   45.8 (n=4)
+  tank   hybrid fixed    decision  117.1  repair   12.4 (n=7)
+  tank   hybrid adaptive decision   84.4  repair   30.3 (n=3)
+  boiler grid   fixed    decision   13.9  repair   14.0 (n=12)
+  boiler grid   adaptive decision   23.3  repair   24.2 (n=8)
+  boiler tree   fixed    decision   82.5  repair   86.5 (n=12)
+  boiler tree   adaptive decision   67.0  repair   68.5 (n=9)
+  boiler hybrid fixed    decision   92.4  repair   16.4 (n=9)
+  boiler hybrid adaptive decision   86.3  repair   27.9 (n=7)
+
+== dust/steam (6 vessels per kind): descriptive
+  tank   grid   fixed    C(600) mean 0.520 range 0.41-0.95 reach80 1/6 contacts 0.0 ended early 6/6
+  tank   grid   adaptive C(600) mean 0.893 range 0.82-0.98 reach80 6/6 contacts 7.0 ended early 1/6
+  tank   tree   fixed    C(600) mean 0.520 range 0.42-0.95 reach80 1/6 contacts 0.0 ended early 6/6
+  tank   tree   adaptive C(600) mean 0.880 range 0.80-0.97 reach80 6/6 contacts 4.7 ended early 1/6
+  tank   hybrid fixed    C(600) mean 0.521 range 0.41-0.95 reach80 1/6 contacts 0.0 ended early 6/6
+  tank   hybrid adaptive C(600) mean 0.871 range 0.74-0.97 reach80 5/6 contacts 5.3 ended early 0/6
+  boiler grid   fixed    C(600) mean 0.807 range 0.10-0.98 reach80 5/6 contacts 0.5 ended early 6/6
+  boiler grid   adaptive C(600) mean 0.983 range 0.98-0.99 reach80 6/6 contacts 6.8 ended early 6/6
+  boiler tree   fixed    C(600) mean 0.950 range 0.83-0.99 reach80 6/6 contacts 0.0 ended early 6/6
+  boiler tree   adaptive C(600) mean 0.985 range 0.98-0.99 reach80 6/6 contacts 7.2 ended early 6/6
+  boiler hybrid fixed    C(600) mean 0.816 range 0.14-0.98 reach80 5/6 contacts 0.0 ended early 6/6
+  boiler hybrid adaptive C(600) mean 0.985 range 0.98-0.99 reach80 6/6 contacts 6.5 ended early 6/6
+
+== multiplicity count
+  paired comparisons computed (clean air): 56

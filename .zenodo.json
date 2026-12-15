@@ -1,0 +1,26 @@
+{
+  "title": "AutoInspect: Clearance Policy versus Planner Structure in Simulated Drone Inspection of Confined Vessels",
+  "description": "<p><strong>Software and data release.</strong> Code, per-mission records and analysis scripts for a simulation study of inspection planning for collision-tolerant micro-drones inside storage tanks, boilers and ship ballast tanks.</p><p>All studies use a 0.1 m voxel map, a dome LiDAR model with specular dropout and dust/steam backscatter, and kinematic execution with autoregressive tracking error:</p><ul><li><strong>216-mission ablation</strong>: three planner structures (Grid/Dijkstra, Tree/RRT*-style, Hybrid) crossed with two clearance policies (fixed 0.25 m; adaptive 0.13 m where tight) on 18 generated tanks and 18 boilers, a third with dust and steam.</li><li><strong>360-mission sensitivity sweep</strong>: Grid only, 24 clean-air vessels, adaptive minimum radii 0.13/0.16/0.19/0.22 m plus the fixed 0.25 m policy, at 1.25/2.5/5 cm tracking noise.</li><li><strong>192-mission NBVP study</strong>: the receding-horizon next-best-view planner (Bircher et al., ICRA 2016), ported to the harness, under both clearance policies on the generated vessels.</li><li><strong>168-mission real-scan study</strong>: all planners on three ballast-tank sections reconstructed from RMF-Owl flights in the NTNU ballast water tank dataset (BSD-3-Clause), with replays of those flights.</li><li><strong>480-mission drift study</strong>: localization drift as a random walk in distance flown, at five levels, with camera-grade coverage scored in every mission.</li></ul><p>Included: the seeded vessel generator, simulator, planner implementations and NBVP port, the reconstruction and replay tools, the reconstructed sections, all JSONL record sets, the statistics and figure scripts, the generated LaTeX tables and figures, the manuscript source, and a README with reproduction commands and SHA-256 fingerprints of the deterministic fields.</p><p><strong>Licence.</strong> Source code is MIT. Records, figures and manuscript are CC BY 4.0. The reconstructed sections in data/realscan are derived from the NTNU ballast water tank dataset and redistributed under its BSD 3-Clause license. See LICENSE, LICENSE-DATA.md and data/realscan/NOTICE.md.</p><p><strong>Scope.</strong> All results are simulated; no hardware flies the planners, and no state estimator is evaluated (drift is a modelled random walk). The published-planner comparison is one ported planner (NBVP); FUEL, GBPlanner and OmniPlanner are not run. Effect sizes are properties of the vessel generator and of three reconstructed sections.</p>",
+  "creators": [
+    {
+      "name": "Kenges, Islam",
+      "affiliation": "Boston University"
+    }
+  ],
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "language": "eng",
+  "keywords": [
+    "confined-space inspection",
+    "collision-tolerant UAV",
+    "motion planning",
+    "clearance margin",
+    "coverage planning",
+    "simulation benchmark",
+    "storage tanks",
+    "boilers"
+  ],
+  "notes": "Manuscript: paper.tex (12 pages, 4 figures, 4 tables). The two record sets are figs/episodes.jsonl (216 missions) and figs/clearance_sweep.jsonl (360 missions). Reproduction commands and fingerprints are in README.md."
+}

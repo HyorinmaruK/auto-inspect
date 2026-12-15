@@ -1,0 +1,94 @@
+AutoInspect main results, recomputed from the released records
+ablation: figs/episodes.jsonl (216 missions); sweep: figs/clearance_sweep.jsonl (360 missions)
+
+Clean-air planner ablation (12 tanks and 12 boilers per planner)
+kind   planner            n           C(600) [95% CI]   >=0.8 RMST80[s] contacts   any
+tank   grid_fixed        12  [0.586 +0.471 +0.706]   4/12       543     0.00  0/12
+tank   grid_adaptive     12  [0.861 +0.831 +0.890]  10/12       420     6.42 11/12
+tank   tree_fixed        12  [0.565 +0.463 +0.673]   4/12       570     0.00  0/12
+tank   tree_adaptive     12  [0.829 +0.787 +0.869]   8/12       471     5.08 12/12
+tank   hybrid_fixed      12  [0.566 +0.466 +0.675]   3/12       571     0.00  0/12
+tank   hybrid_adaptive   12  [0.822 +0.769 +0.867]   9/12       456     4.33 10/12
+boiler grid_fixed        12  [0.966 +0.949 +0.977]  12/12       136     0.25  2/12
+boiler grid_adaptive     12  [0.981 +0.977 +0.984]  12/12       146     7.75 10/12
+boiler tree_fixed        12  [0.967 +0.950 +0.977]  12/12       120     0.00  0/12
+boiler tree_adaptive     12  [0.982 +0.976 +0.986]  12/12       122     9.67 12/12
+boiler hybrid_fixed      12  [0.969 +0.952 +0.979]  12/12       124     0.00  0/12
+boiler hybrid_adaptive   12  [0.983 +0.979 +0.986]  12/12       122     5.83 10/12
+
+Adaptive minus fixed margin on C(600), the six primary contrasts
+(paired exact sign-flip p-values, Holm over the family of six)
+  * tank   grid   +0.275 [+0.153, +0.391]  raw p=0.0078  Holm p=0.0078
+  * tank   tree   +0.264 [+0.158, +0.370]  raw p=0.0005  Holm p=0.0029
+  * tank   hybrid +0.255 [+0.146, +0.359]  raw p=0.0024  Holm p=0.0059
+  * boiler grid   +0.016 [+0.007, +0.029]  raw p=0.0005  Holm p=0.0029
+  * boiler tree   +0.015 [+0.007, +0.026]  raw p=0.0010  Holm p=0.0039
+  * boiler hybrid +0.015 [+0.006, +0.027]  raw p=0.0020  Holm p=0.0059
+
+Grid sensitivity, clean-air tanks at sigma = 0.025 m: 0.13 m versus 0.16 m minimum radius
+ rho[m]   n  C(600)  contacts  >=0.8 RMST80[s]
+   0.13  12   0.861      6.42  10/12       420
+   0.16  12   0.796      1.50   9/12       456
+   0.19  12   0.663      0.00   6/12       496
+   0.22  12   0.660      0.00   6/12       502
+   0.25  12   0.586      0.00   4/12       543
+  0.16 - 0.13 coverage  -0.065 [-0.169, +0.009]  raw p=0.4927 (exploratory)
+  0.16 - 0.13 contacts  -4.917 [-7.417, -2.667]  raw p=0.0010 (exploratory)
+
+NBVP ported to the harness, clean air (C(600) means; 12 vessels per cell)
+  tank   grid_fixed 0.586  grid_adaptive 0.861  nbvp_fixed 0.372  nbvp_adaptive 0.650  nbvpi_fixed 0.314  nbvpi_adaptive 0.543
+  boiler grid_fixed 0.966  grid_adaptive 0.981  nbvp_fixed 0.909  nbvp_adaptive 0.946  nbvpi_fixed 0.909  nbvpi_adaptive 0.949
+
+NBVP: adaptive minus fixed margin on C(600) (paired exact sign-flip p-values, Holm over the family of 4)
+  * tank nbvp                          +0.278 [+0.185, +0.375]  raw p=0.0005  Holm p=0.0020
+  * boiler nbvp                        +0.037 [+0.027, +0.047]  raw p=0.0005  Holm p=0.0020
+  * tank nbvpi                         +0.229 [+0.146, +0.312]  raw p=0.0005  Holm p=0.0020
+  * boiler nbvpi                       +0.040 [+0.022, +0.063]  raw p=0.0015  Holm p=0.0020
+
+NBVP minus Grid on C(600), same margin (paired exact sign-flip p-values, Holm over the family of 8)
+  * tank nbvp - grid (fixed)           -0.214 [-0.300, -0.142]  raw p=0.0005  Holm p=0.0039
+  * boiler nbvp - grid (fixed)         -0.057 [-0.069, -0.044]  raw p=0.0005  Holm p=0.0039
+  * tank nbvp - grid (adaptive)        -0.211 [-0.316, -0.118]  raw p=0.0005  Holm p=0.0039
+  * boiler nbvp - grid (adaptive)      -0.035 [-0.049, -0.023]  raw p=0.0005  Holm p=0.0039
+  * tank nbvpi - grid (fixed)          -0.272 [-0.383, -0.176]  raw p=0.0005  Holm p=0.0039
+  * boiler nbvpi - grid (fixed)        -0.057 [-0.079, -0.040]  raw p=0.0005  Holm p=0.0039
+  * tank nbvpi - grid (adaptive)       -0.318 [-0.393, -0.244]  raw p=0.0005  Holm p=0.0039
+  * boiler nbvpi - grid (adaptive)     -0.032 [-0.059, -0.013]  raw p=0.0010  Holm p=0.0039
+
+Reconstructed ballast-tank sections: C(600) mean of 4 replicates (fixed / adaptive)
+  fpso2_db        share@0.25m 0.07  grid 0.18/0.29  tree 0.15/0.30  hybrid 0.16/0.30  nbvp 0.10/0.22  nbvpi 0.10/0.22  | real flight 0.065 in 66 m
+  ot_side         share@0.25m 0.65  grid 0.90/0.89  tree 0.88/0.90  hybrid 0.89/0.90  nbvp 0.73/0.83  nbvpi 0.73/0.83  | real flight 0.209 in 49 m
+  fpso1_side      share@0.25m 0.76  grid 0.84/0.86  tree 0.82/0.87  hybrid 0.81/0.87  nbvp 0.55/0.61  nbvpi 0.56/0.67  | real flight 0.029 in 38 m
+  fpso2_db_std    share@0.25m 0.06  grid 0.13/0.29  | real flight 0.064 in 66 m
+  ot_side_std     share@0.25m 0.20  grid 0.30/0.84  | real flight 0.220 in 49 m
+  fpso1_side_std  share@0.25m 0.74  grid 0.81/0.83  | real flight 0.037 in 38 m
+
+Localization drift, Grid on the clean-air vessels (C(600) and contacts, fixed / adaptive)
+  tank   drift 0.000  C(600) 0.586 / 0.861   contacts  0.00 /  6.42
+  tank   drift 0.002  C(600) 0.582 / 0.864   contacts  0.00 / 16.33
+  tank   drift 0.005  C(600) 0.617 / 0.869   contacts  0.00 / 21.33
+  tank   drift 0.010  C(600) 0.621 / 0.853   contacts  0.75 / 18.33
+  tank   drift 0.020  C(600) 0.637 / 0.820   contacts  6.33 / 35.58
+  tank   drift 0.040  C(600) 0.710 / 0.801   contacts 33.58 / 78.25
+  boiler drift 0.000  C(600) 0.966 / 0.981   contacts  0.25 /  7.75
+  boiler drift 0.002  C(600) 0.967 / 0.984   contacts  0.67 / 16.17
+  boiler drift 0.005  C(600) 0.973 / 0.988   contacts  1.17 / 28.67
+  boiler drift 0.010  C(600) 0.971 / 0.989   contacts  2.17 / 34.58
+  boiler drift 0.020  C(600) 0.902 / 0.979   contacts 11.00 / 45.08
+  boiler drift 0.040  C(600) 0.945 / 0.927   contacts 56.42 / 87.67
+
+Drift: adaptive minus fixed margin on C(600) at each level (paired exact sign-flip p-values, Holm over the family of 12)
+    tank drift 0.000                   +0.275 [+0.150, +0.392]  raw p=0.0078  Holm p=0.0547
+    tank drift 0.002                   +0.282 [+0.157, +0.398]  raw p=0.0068  Holm p=0.0547
+    tank drift 0.005                   +0.253 [+0.135, +0.368]  raw p=0.0068  Holm p=0.0547
+    tank drift 0.010                   +0.232 [+0.109, +0.354]  raw p=0.0142  Holm p=0.0708
+    tank drift 0.020                   +0.183 [+0.063, +0.303]  raw p=0.0254  Holm p=0.1016
+    tank drift 0.040                   +0.091 [+0.005, +0.194]  raw p=0.0923  Holm p=0.2769
+  * boiler drift 0.000                 +0.016 [+0.007, +0.028]  raw p=0.0005  Holm p=0.0059
+  * boiler drift 0.002                 +0.017 [+0.009, +0.032]  raw p=0.0005  Holm p=0.0059
+  * boiler drift 0.005                 +0.015 [+0.006, +0.028]  raw p=0.0010  Holm p=0.0098
+  * boiler drift 0.010                 +0.018 [+0.007, +0.033]  raw p=0.0015  Holm p=0.0132
+    boiler drift 0.020                 +0.076 [-0.005, +0.221]  raw p=0.2061  Holm p=0.2769
+    boiler drift 0.040                 -0.018 [-0.041, +0.001]  raw p=0.1284  Holm p=0.2769
+
+Note: C(600) is the final coverage sample; RMST80 counts missions that never reach 0.8 as 600 s.

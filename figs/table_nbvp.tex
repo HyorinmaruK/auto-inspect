@@ -1,0 +1,16 @@
+\begin{tabular}{@{}llcccccccccc@{}}
+\toprule
+ & & \multicolumn{5}{c}{Tanks (12 clean-air vessels)} & \multicolumn{5}{c}{Boilers (12 clean-air vessels)} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Planner & Margin & $C(600)$ & $\ge0.8$ & RMST$_{80}$ [s] & Contacts & Dec.\ [ms] & $C(600)$ & $\ge0.8$ & RMST$_{80}$ [s] & Contacts & Dec.\ [ms] \\
+\midrule
+\pgrid{} & fixed & 0.59 [0.47, 0.71] & 4/12 & 543 & 0.0 & 27 & 0.97 [0.95, 0.98] & 12/12 & 136 & 0.2 & 37 \\
+ & adaptive & 0.86 [0.83, 0.89] & 10/12 & 420 & 6.4 & 87 & 0.98 [0.98, 0.98] & 12/12 & 146 & 7.8 & 68 \\
+\addlinespace
+NBVP & fixed & 0.37 [0.31, 0.45] & 0/12 & 600 & 0.0 & 158 & 0.91 [0.89, 0.93] & 12/12 & 254 & 0.0 & 132 \\
+ & adaptive & 0.65 [0.54, 0.76] & 2/12 & 553 & 0.4 & 110 & 0.95 [0.93, 0.96] & 12/12 & 182 & 2.2 & 102 \\
+\addlinespace
+NBVP-I & fixed & 0.31 [0.28, 0.36] & 0/12 & 600 & 0.0 & 157 & 0.91 [0.88, 0.93] & 12/12 & 266 & 0.0 & 138 \\
+ & adaptive & 0.54 [0.45, 0.63] & 1/12 & 583 & 0.2 & 108 & 0.95 [0.92, 0.97] & 11/12 & 205 & 2.5 & 116 \\
+\bottomrule
+\end{tabular}
