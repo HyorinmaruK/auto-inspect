@@ -3,6 +3,8 @@
 Code, data and analysis for the simulation study *AutoInspect: Clearance Policy
 versus Planner Structure in Simulated Drone Inspection of Confined Vessels*.
 
+**Paper:** https://www.alphaxiv.org/abs/2612.autoinspect-clearance-policy-drone-inspection
+
 This package is the code and the records; the manuscript is a separate document.
 `PAPER.md` in the full repository documents its build.
 
@@ -263,7 +265,8 @@ are shared, which is what keeps the comparison controlled.
 
 ## Citation and license
 
-If you use the code or the records, cite the manuscript and the archive:
+If you use the code or the records, cite the manuscript
+(https://www.alphaxiv.org/abs/2612.autoinspect-clearance-policy-drone-inspection) and the archive:
 
 ```bibtex
 @misc{kenges2026autoinspect,
